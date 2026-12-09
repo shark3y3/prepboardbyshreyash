@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="theme-color"
+      id="theme-color-light"
+      content="#f6f6f3"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      id="theme-color-dark"
+      content="#111213"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="description"
+      content="A practical workspace for engineering placement preparation."
+    />
+    <meta property="og:title" content="Prepboard — placement preparation" />
+    <meta
+      property="og:description"
+      content="Track DSA, prepare for companies, and plan your placement prep."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:wght@500;600;700&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (() => {
+        let preference = 'system';
+        let bootPreference = 'every-load';
+        try {
+          const saved = JSON.parse(localStorage.getItem('prepboard-storage') || '{}');
+          preference = saved?.state?.theme || 'system';
+          bootPreference = saved?.state?.bootAnimation || 'every-load';
+          const reduceOverride = saved?.state?.reduceMotionOverride;
+          const systemReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.documentElement.dataset.reduceMotion = String(
+            typeof reduceOverride === 'boolean' ? reduceOverride : systemReduced,
+          );
+        } catch {
+          preference = 'system';
+          document.documentElement.dataset.reduceMotion = String(
+            matchMedia('(prefers-reduced-motion: reduce)').matches,
+          );
+        }
+
+        const dark =
+          preference === 'dark' ||
+          (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.getElementById('theme-color-light').media = dark ? 'not all' : 'all';
+        document.getElementById('theme-color-dark').media = dark ? 'all' : 'not all';
+
+        const devHost = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+        const devSkip = devHost && new URLSearchParams(location.search).get('boot') === 'off';
+        let sessionAlreadyPlayed = false;
+        if (bootPreference === 'once-per-session') {
+          try {
+            sessionAlreadyPlayed = sessionStorage.getItem('prepboard-boot-played') === 'true';
+            if (!sessionAlreadyPlayed) sessionStorage.setItem('prepboard-boot-played', 'true');
+          } catch {
+            sessionAlreadyPlayed = false;
+          }
+        }
+        if (devSkip || bootPreference === 'off' || sessionAlreadyPlayed) {
+          document.documentElement.dataset.bootSkip = 'true';
+        }
+        window.__PREP_BOOT_STARTED_AT = performance.now();
+        if (!devSkip && bootPreference !== 'off' && !sessionAlreadyPlayed) {
+          window.setTimeout(() => {
+            const overlay = document.getElementById('boot-screen');
+            if (!overlay) return;
+            overlay.remove();
+            document.documentElement.dataset.bootCompleted = 'true';
+            document.getElementById('main-content')?.focus({ preventScroll: true });
+          }, 1800);
+        }
+      })();
+    </script>
+    <style>
+      #boot-screen {
+        --boot-bg: #f6f6f3;
+        --boot-text: #17181a;
+        --boot-muted: #66686d;
+        --boot-accent: #c2410c;
+        position: fixed;
+        z-index: 9999;
+        inset: 0;
+        overflow: hidden;
+        background: transparent;
+        color: var(--boot-text);
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+        opacity: 1;
+        animation: boot-fallback-hide 1800ms steps(1, end) both;
+      }
+      html[data-theme='dark'] #boot-screen {
+        --boot-bg: #111213;
+        --boot-text: #ececea;
+        --boot-muted: #9b9da3;
+        --boot-accent: #fb923c;
+      }
+      html[data-boot-skip='true'] #boot-screen {
+        display: none;
+      }
+      .boot-half {
+        position: absolute;
+        z-index: 0;
+        right: 0;
+        left: 0;
+        height: 50%;
+        background: var(--boot-bg);
+        will-change: transform;
+      }
+      .boot-half-top {
+        top: 0;
+        animation: boot-fallback-top 1800ms linear both;
+      }
+      .boot-half-bottom {
+        bottom: 0;
+        animation: boot-fallback-bottom 1800ms linear both;
+      }
+      @keyframes boot-fallback-top {
+        0%,
+        74.99% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(-100%);
+        }
+      }
+      @keyframes boot-fallback-bottom {
+        0%,
+        74.99% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(100%);
+        }
+      }
+      .boot-content {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        width: min(360px, calc(100vw - 48px));
+        transform: translate(-50%, -50%);
+        animation: boot-fallback-content 1800ms linear both;
+      }
+      .boot-wordmark {
+        display: flex;
+        align-items: center;
+        margin-bottom: 25px;
+        color: var(--boot-text);
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.06em;
+      }
+      .boot-3d-finale .boot-wordmark {
+        transform: perspective(420px) rotateX(7deg) translateZ(8px);
+        transition: transform 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .boot-cursor {
+        width: 0.55em;
+        height: 1em;
+        margin-left: 0.18em;
+        background: var(--boot-accent);
+        animation: boot-cursor-blink 900ms steps(2, start) infinite;
+      }
+      @keyframes boot-cursor-blink {
+        to {
+          opacity: 0;
+        }
+      }
+      .boot-steps {
+        display: grid;
+        gap: 12px;
+      }
+      .boot-step {
+        display: flex;
+        min-height: 16px;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--boot-muted);
+        font-size: 13px;
+        line-height: 16px;
+        opacity: 0;
+        animation: boot-step-reveal 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .boot-step:nth-child(2) {
+        animation-delay: 150ms;
+      }
+      .boot-step:nth-child(3) {
+        animation-delay: 300ms;
+      }
+      @keyframes boot-step-reveal {
+        from {
+          opacity: 0;
+          transform: translateY(3px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .boot-check {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        color: var(--boot-accent);
+        opacity: 0;
+      }
+      .boot-check path {
+        fill: none;
+        stroke: currentColor;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+      .boot-step.is-complete .boot-check {
+        opacity: 1;
+      }
+      .boot-progress {
+        position: absolute;
+        z-index: 2;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        background: transparent;
+        animation: boot-fallback-content 1800ms linear both;
+      }
+      .boot-progress-fill {
+        width: 100%;
+        height: 100%;
+        transform: scaleX(var(--boot-progress, 0));
+        transform-origin: left center;
+        background: var(--boot-accent);
+        transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      @keyframes boot-fallback-content {
+        0%,
+        74.99% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes boot-fallback-hide {
+        0%,
+        99.99% {
+          visibility: visible;
+        }
+        100% {
+          visibility: hidden;
+        }
+      }
+      html[data-boot-controlled='true'] .boot-half {
+        animation: none;
+      }
+      html[data-boot-controlled='true'] .boot-content,
+      html[data-boot-controlled='true'] .boot-progress {
+        animation: none;
+      }
+      html[data-boot-controlled='true'] #boot-screen {
+        animation: none;
+      }
+      @keyframes boot-reduced-max {
+        0%,
+        88.88% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes boot-wordmark-fade {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      html[data-reduce-motion='true'] #boot-screen {
+        animation:
+          boot-reduced-max 1800ms linear both,
+          boot-fallback-hide 1800ms steps(1, end) both;
+      }
+      html[data-reduce-motion='true'] .boot-half {
+        animation: none;
+      }
+      html[data-reduce-motion='true'] .boot-cursor {
+        animation: none;
+      }
+      html[data-reduce-motion='true'] .boot-steps,
+      html[data-reduce-motion='true'] .boot-progress {
+        display: none;
+      }
+      html[data-reduce-motion='true'] .boot-wordmark {
+        animation: boot-wordmark-fade 200ms ease both;
+      }
+      html[data-boot-controlled='true'][data-reduce-motion='true'] #boot-screen {
+        animation: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html:not([data-reduce-motion='false']) #boot-screen {
+          animation:
+            boot-reduced-max 1800ms linear both,
+            boot-fallback-hide 1800ms steps(1, end) both;
+        }
+        html:not([data-reduce-motion='false']) .boot-half,
+        html:not([data-reduce-motion='false']) .boot-cursor {
+          animation: none;
+        }
+        html:not([data-reduce-motion='false']) .boot-steps,
+        html:not([data-reduce-motion='false']) .boot-progress {
+          display: none;
+        }
+        html:not([data-reduce-motion='false']) .boot-wordmark {
+          animation: boot-wordmark-fade 200ms ease both;
+        }
+        html[data-boot-controlled='true']:not([data-reduce-motion='false']) #boot-screen {
+          animation: none;
+        }
+      }
+    </style>
+    <title>Prepboard — placement preparation</title>
+  </head>
+  <body>
+    <div id="boot-screen" role="status" aria-live="polite" aria-label="Loading Prepboard">
+      <div id="boot-top" class="boot-half boot-half-top" aria-hidden="true"></div>
+      <div id="boot-bottom" class="boot-half boot-half-bottom" aria-hidden="true"></div>
+      <div id="boot-content" class="boot-content" aria-hidden="true">
+        <div class="boot-wordmark">prepboard<span class="boot-cursor"></span></div>
+        <div class="boot-steps">
+          <div class="boot-step" data-boot-step="hydration">
+            <span>restoring progress</span>
+            <svg class="boot-check" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m3 8 3.2 3.2L13 4.5"></path>
+            </svg>
+          </div>
+          <div class="boot-step" data-boot-step="data">
+            <span>loading 150 problems</span>
+            <svg class="boot-check" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m3 8 3.2 3.2L13 4.5"></path>
+            </svg>
+          </div>
+          <div class="boot-step" data-boot-step="route">
+            <span>preparing dashboard</span>
+            <svg class="boot-check" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m3 8 3.2 3.2L13 4.5"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="boot-progress" aria-hidden="true">
+        <div class="boot-progress-fill"></div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
